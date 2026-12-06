@@ -36,8 +36,9 @@ jobs:
           bash scripts/build-android-runtime.sh
           bash scripts/build-android-vkshim.sh
 
-      - name: Stage libvt_toi.so & build Release APK
+      - name: Patch launcher & build Release APK
         run: |
+          python3 patch_android_toir.py vitart-ref
           cp libvt_toi.so vitart-ref/build/lib/libvt_toi.so
           touch vitart-ref/build/link.hlevars.txt
           cd vitart-ref/android
