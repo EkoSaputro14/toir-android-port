@@ -84,6 +84,6 @@ patch_file(os.path.join(java_dir, "GameActivity.java"), [
      '''        a.add("--app"); a.add(Pastas.jogo(raiz).getPath());
         a.add("--data"); a.add(dataDir.getPath());
         a.add("--hle-vars"); a.add(extrair("link.hlevars.txt").getPath());
-        a.add("--log"); a.add(new File(logs, "vitart.log").getPath());
+        a.add("--log"); a.add("/storage/emulated/0/Download/vitart_toir.log");
         a.add(principal);'''),
 ])
