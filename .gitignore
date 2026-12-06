@@ -1,0 +1,8 @@
+obj/
+gen/
+nid_db/
+eboot.elf
+test_boot
+boot_trace.log
+analysis.json
+vitart-ref/

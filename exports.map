@@ -1,0 +1,1 @@
+{ global: arc_bind; arc_get_table; arc_get_module_name; arc_get_module; arc_get_segments; local: *; };

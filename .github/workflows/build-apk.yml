@@ -1,0 +1,52 @@
+name: Build Tales of Innocence R Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout toir-android-port
+        uses: actions/checkout@v4
+
+      - name: Clone VitaRT runtime
+        run: git clone --depth 1 https://github.com/luisxl15/GOD-OF-WAR-HD-COLLECTION-ANDROID-PORT vitart-ref
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 36 SDK & NDK
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.0.13004108"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/28.0.13004108" >> $GITHUB_ENV
+
+      - name: Build libvitart.so & libvkshim.so
+        run: |
+          cp hle_toir.cpp vitart-ref/runtime/vitart/hle_toir.cpp
+          cd vitart-ref
+          sed -i 's/ndk-build\.cmd/ndk-build/g' scripts/build-android-runtime.sh
+          bash scripts/build-android-runtime.sh
+          bash scripts/build-android-vkshim.sh
+
+      - name: Stage libvt_toi.so & build Release APK
+        run: |
+          cp libvt_toi.so vitart-ref/build/lib/libvt_toi.so
+          touch vitart-ref/build/link.hlevars.txt
+          cd vitart-ref/android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: toir-android-apk
+          path: vitart-ref/android/app/build/outputs/apk/release/*.apk
